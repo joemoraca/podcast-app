@@ -5,8 +5,9 @@
         import Modal from "./Modal.svelte";
         let modal;
 
-        const mediaUrl = (url) => (url || "").split("?", 1)[0];
-        const isVideo = (url) => ["mp4", "mov"].includes(mediaUrl(url).split(".").pop().toLowerCase());
+        const mediaUrl = (url) => (url || "").split(/[?#]/, 1)[0];
+        const isVideo = (url, type) =>
+                type ? type.startsWith("video/") : ["mp4", "m4v", "mov"].includes(mediaUrl(url).split(".").pop().toLowerCase());
 
         async function getPodcastInfo() {
                 const url =
@@ -96,7 +97,7 @@
                                 <!-- svelte-ignore a11y-media-has-caption -->
                                 <td>
                                 <!-- <audio or video controls> -->
-                                {#if isVideo(episode.enclosureUrl)}
+                                {#if isVideo(episode.enclosureUrl, episode.enclosureType)}
                                 <video controls>
                                         <source
                                                 src="{mediaUrl(episode.enclosureUrl)}"

@@ -3,8 +3,8 @@
     export let pods = ''
     import Podlist from './Podlist.svelte'
 
-    const mediaUrl = (url) => (url || '').split('?', 1)[0]
-    const isVideo = (url) => ['mp4', 'mov'].includes(mediaUrl(url).split('.').pop().toLowerCase())
+    const mediaUrl = (url) => (url || '').split(/[?#]/, 1)[0]
+    const isVideo = (url) => ['mp4', 'm4v', 'mov'].includes(mediaUrl(url).split('.').pop().toLowerCase())
 
     onMount( async() => {
         const url = './pod-get-soundbites.php'
