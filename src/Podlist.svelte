@@ -8,8 +8,12 @@
         const mediaUrl = (url) => (url || "").split(/[?#]/, 1)[0];
         const htmlToText = (html) =>
                 new DOMParser().parseFromString(html || "", "text/html").body.textContent;
-        const isVideo = (url, type) =>
-                type ? type.startsWith("video/") : ["mp4", "m4v", "mov"].includes(mediaUrl(url).split(".").pop().toLowerCase());
+        const isVideo = (url, type) => {
+                const t = (type || "").toLowerCase();
+                if (t.startsWith("video/")) return true;
+                if (t.startsWith("audio/")) return false;
+                return ["mp4", "m4v", "mov"].includes(mediaPath(url).split(".").pop().toLowerCase());
+        };
 
         async function getPodcastInfo() {
                 const url =
