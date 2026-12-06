@@ -5,7 +5,11 @@
         import Modal from "./Modal.svelte";
         let modal;
 
-        const mediaUrl = (url) => (url || "").split(/[?#]/, 1)[0];
+        const mediaPath = (url) => (url || "").split(/[?#]/, 1)[0];
+        const mediaUrl = (url) => {
+                const [base, ...hash] = (url || "").split("#");
+                return base.split("?", 1)[0] + (hash.length ? "#" + hash.join("#") : "");
+        };
         const htmlToText = (html) =>
                 new DOMParser().parseFromString(html || "", "text/html").body.textContent;
         const isVideo = (url, type) => {
