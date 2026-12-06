@@ -27,8 +27,11 @@
     .close{
         float:right;
         background: none;
+        color: #333;
         border: none;
+        border-radius: 0;
         margin: 0;
+        padding: 0;
         line-height: 1;
         cursor: pointer;
         font-size:2.5rem;
