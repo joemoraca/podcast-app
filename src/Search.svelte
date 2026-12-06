@@ -8,17 +8,14 @@
   //  let mindate = Date.now() - 6884000000;
 
     async function getSearchResult() {
-        let url = "./pod-get-search-pods.php?squery=" + squery;
-        url = url.split(' ').join('+');
-       console.log(url);
-        let res = await fetch(url);
-        res = await res.json();
-        pods = res.feeds;
+        const url = "./pod-get-search-pods.php?squery=" + encodeURIComponent(squery.trim());
+        const res = await fetch(url);
+        const data = res.ok ? await res.json() : {};
+        pods = Array.isArray(data && data.feeds) ? data.feeds : [];
 
 // trying to only show podcasts last updated within 60 days then sorted newest first
 //pods = pods.filter(function (e) {return e.lastUpdateTime > mindate/1000;});
 pods.sort((a, b) => parseFloat(b.lastUpdateTime) - parseFloat(a.lastUpdateTime));
-  console.log(pods)
     }
 </script>
 

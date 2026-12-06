@@ -4,25 +4,26 @@
         export let episodes = "";
         import Modal from "./Modal.svelte";
         let modal;
-        let filename;
+
+        const mediaUrl = (url) => (url || "").split("?", 1)[0];
+        const isVideo = (url) => ["mp4", "mov"].includes(mediaUrl(url).split(".").pop().toLowerCase());
 
         async function getPodcastInfo() {
                 const url =
                         "./pod-get-feedid.php?id=" +
-                        pod.id;
+                        encodeURIComponent(pod.id);
                // console.log(url);
-                let res = await fetch(url);
-                res = await res.json();
-                podcastinfo = res;
+                const res = await fetch(url);
+                podcastinfo = res.ok ? (await res.json()) || {} : {};
             //    console.log(podcastinfo)
         }
         async function getEpisodes() {
                 const url =
                         "./pod-get-episodes-feedid.php?id=" +
-                        pod.id;
-                let res = await fetch(url);
-                res = await res.json();
-                episodes = res;
+                        encodeURIComponent(pod.id);
+                const res = await fetch(url);
+                const data = res.ok ? await res.json() : [];
+                episodes = Array.isArray(data) ? data : [];
              //   console.log(episodes);
         }
         function modalpodcast() {
@@ -71,13 +72,13 @@
         <div class="modaldiv">
                 <div class="modalleft">
                         {#if podcastinfo.link}
-                        <span class="podtitle">Podcast Name:</span><a class="podtitlelink" href="{podcastinfo.link}" target="_blank">{podcastinfo.title}</a><br />
+                        <span class="podtitle">Podcast Name:</span><a class="podtitlelink" href="{podcastinfo.link}" target="_blank" rel="noopener noreferrer">{podcastinfo.title}</a><br />
                         {:else}
                         <span class="podtitle">Podcast Name:</span><span class="podtitlelink">{podcastinfo.title}</span><br />
                         {/if}
                         <span class="podtitle">Author: </span>{podcastinfo.author}<br />
                         <span class="podtitle">Desc:</span>{podcastinfo.description}<br />
-                        <span class="podtitle">RSS Feed: </span><a class="podtitlelink" href="{podcastinfo.url}" target="_blank">Subscribe</a>
+                        <span class="podtitle">RSS Feed: </span><a class="podtitlelink" href="{podcastinfo.url}" target="_blank" rel="noopener noreferrer">Subscribe</a>
                 </div>
                 <div class="modalright">
                         <img    src={podcastinfo.artwork}
@@ -90,24 +91,23 @@
                         {#each episodes as episode}
                                 <tr>   <td>    <span class="podtitle">{episode.title}</span>
                                 <span class="podtitle">Published Date: </span>{episode.datePublishedPretty}<br />
-                                {@html episode.description.replace(/(<([^>]+)>)/gi, "")}<br />
+                                {(episode.description || "").replace(/<[^>]*>?/g, "")}<br />
                                 </td>
                                 <!-- svelte-ignore a11y-media-has-caption -->
                                 <td>
                                 <!-- <audio or video controls> -->
-                                     <span class="hideme">{filename = episode.enclosureUrl.split('?', 1)+''}</span>
-                                 {#if filename.split('.').pop() == 'mp4' || 'mov' }
+                                {#if isVideo(episode.enclosureUrl)}
                                 <video controls>
                                         <source
-                                                src="{episode.enclosureUrl.split('?', 1)}"
+                                                src="{mediaUrl(episode.enclosureUrl)}"
                                                 type="video/mp4" />
                                         Your browser does not support the video element.
                                 </video>
                                 {:else}
                                 <audio controls>
                                         <source
-                                                src="{episode.enclosureUrl.split('?', 1)}"
-                                                type="audio/mp3" />
+                                                src="{mediaUrl(episode.enclosureUrl)}"
+                                                type="audio/mpeg" />
                                         Your browser does not support the audio element.
                                 </audio>
                               {/if}

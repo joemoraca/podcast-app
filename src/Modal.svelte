@@ -26,6 +26,10 @@
     }
     .close{
         float:right;
+        background: none;
+        border: none;
+        margin: 0;
+        line-height: 1;
         cursor: pointer;
         font-size:2.5rem;
         font-weight: 900;
@@ -37,14 +41,14 @@
 </style>
 <svelte:window
     on:keydown={e => {
-        if (e.keyCode == 27){
+        if (e.key === 'Escape'){
             hide();
         }
     }} />
 {#if shown}
     <div class="modal-wrapper">
         <div class="modal">
-            <span class="close" on:click={() => hide()}>&times;</span>
+            <button type="button" class="close" aria-label="Close" on:click={() => hide()}>&times;</button>
             <slot />
         </div>
     </div>

@@ -2,6 +2,7 @@
 
 //Required values
 require_once 'keys.php';
+header('Content-Type: application/json');
 $apiHeaderTime = time();
 
 //Hash them to get the Authorization token
@@ -29,7 +30,7 @@ $response = curl_exec ($ch);
 curl_close ($ch);
 //echo print_r(json_decode($response), TRUE);
 $pods = json_decode($response,true);
-$pods = array_slice($pods['items'],0,15);
+$pods = array_slice($pods['items'] ?? [],0,15);
 
 //print_r($pods[0]['episodeTitle']);
 echo json_encode($pods);

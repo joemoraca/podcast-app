@@ -2,14 +2,13 @@
 	import Soundbites from './Soundbites.svelte'
 //	import Modal from './Modal.svelte'
 	import Search from './Search.svelte'
-	let modal;
 
 
 </script>
 
 <main>
 <h1>Welcome to Podcast Soundbites</h1>
-<h2>Built with <a href="http://podcastindex.org/" target="_blank">Podcast Index</a> </h2>
+<h2>Built with <a href="http://podcastindex.org/" target="_blank" rel="noopener noreferrer">Podcast Index</a> </h2>
 <div class="apptabs">
 <button class="tablink" onclick="openPage('Soundbites', this, 'lightgray')" id="defaultOpen">Soundbites</button>
 <button class="tablink" onclick="openPage('Search', this, 'lightgray')" >Search</button>
