@@ -12,6 +12,8 @@ $apiSecret = "YOUR SECRET KEY";
 Thanks to Comic Strip Blogger for his PHP code that I used.
 
 
+Requires Node.js 20+ to build (`npm ci && npm run build`).
+
 go podcasting !!
 
 Below are generic svelte tips:

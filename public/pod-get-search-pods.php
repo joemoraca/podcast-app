@@ -2,6 +2,7 @@
 
 //Required values
 require_once 'keys.php';
+header('Content-Type: application/json');
 $apiHeaderTime = time();
 
 //Hash them to get the Authorization token
@@ -18,7 +19,7 @@ $headers = [
 //Make the request to an API endpoint
 // https://github.com/Podcastindex-org/docs-api
 $ch = curl_init();
-curl_setopt($ch, CURLOPT_URL,"https://podcastindex.org/api/search/byterm?q=".urlencode($_GET['squery']));
+curl_setopt($ch, CURLOPT_URL,"https://api.podcastindex.org/api/1.0/search/byterm?q=".urlencode($_GET['squery'] ?? ''));
 //curl_setopt($ch, CURLOPT_URL,"https://podcastindex.org/api/search/byterm?q=Roman+history");
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
@@ -27,6 +28,7 @@ curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
 $response = curl_exec ($ch);
 curl_close ($ch);
 $sresult = json_decode($response,true);
+if (!is_array($sresult)) { $sresult = ['feeds' => []]; }
 //$sresult = array_slice($sresult['items'],0,5);
 
 echo json_encode($sresult);

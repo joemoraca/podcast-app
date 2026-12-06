@@ -2,6 +2,14 @@
 
 //Required values
 require_once 'keys.php';
+
+header('Content-Type: application/json');
+$id = $_GET['id'] ?? '';
+if (!ctype_digit($id)) {
+    http_response_code(400);
+    echo json_encode(['error' => 'invalid id']);
+    exit;
+}
 $apiHeaderTime = time();
 
 //Hash them to get the Authorization token
@@ -18,7 +26,7 @@ $headers = [
 //Make the request to an API endpoint
 // https://github.com/Podcastindex-org/docs-api
 $ch = curl_init();
-curl_setopt($ch, CURLOPT_URL,"https://api.podcastindex.org/api/1.0/episodes/byfeedid?id=".$_GET['id']."&max=5");
+curl_setopt($ch, CURLOPT_URL,"https://api.podcastindex.org/api/1.0/episodes/byfeedid?id=".$id."&max=5");
 //"https://podcastindex.org/api/search/byterm?q=bastiat");
 curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
 curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
@@ -26,11 +34,9 @@ curl_setopt($ch, CURLOPT_HTTPHEADER, $headers);
 //Collect and show the results
 $response = curl_exec ($ch);
 curl_close ($ch);
-
-curl_close ($ch);
 //echo print_r(json_decode($response), TRUE);
 $episodes = json_decode($response,true);
-$episodes = array_slice($episodes['items'],0,5);
+$episodes = array_slice($episodes['items'] ?? [],0,5);
 //print_r($pods);
 //print_r($pods[0]['episodeTitle']);
 echo json_encode($episodes);

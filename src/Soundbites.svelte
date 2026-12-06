@@ -2,14 +2,15 @@
     import {onMount} from 'svelte'
     export let pods = ''
     import Podlist from './Podlist.svelte'
-    let filename;
+
+    const mediaUrl = (url) => (url || '').split(/[?#]/, 1)[0]
+    const isVideo = (url) => ['mp4', 'm4v', 'mov'].includes(mediaUrl(url).split('.').pop().toLowerCase())
 
     onMount( async() => {
         const url = './pod-get-soundbites.php'
-        let res = await fetch(url)
-        res= await res.json()
-        pods = res
-        pods = pods.map(({ feedId: id, episodeTitle: episodeTitle,enclosureUrl: enclosureUrl ,startTime: startTime, duration: duration, feedTitle: title }) => ({
+        const res = await fetch(url)
+        const data = res.ok ? await res.json() : []
+        pods = (Array.isArray(data) ? data : []).map(({ feedId: id, episodeTitle: episodeTitle,enclosureUrl: enclosureUrl ,startTime: startTime, duration: duration, feedTitle: title }) => ({
   id,
   title,
   episodeTitle,
@@ -35,12 +36,11 @@
     <td> <Podlist pod={pod} /></td>
     <td class="episodetitle">{pod.episodeTitle}<br />
             <!-- <audio or video controls> -->
-                 <span class="hideme">{filename = pod.enclosureUrl.split('?', 1)+''}</span>
-             {#if filename.split('.').pop() == 'mp4' }
+             {#if isVideo(pod.enclosureUrl)}
             <!-- svelte-ignore a11y-media-has-caption -->
             <video controls>
                     <source
-                            src="{pod.enclosureUrl.split('?', 1) + '#t='}{pod.startTime},{pod.startTime + pod.duration}"
+                            src="{mediaUrl(pod.enclosureUrl)}#t={pod.startTime},{pod.startTime + pod.duration}"
                             type="video/mp4" />
                     Your browser does not support the video element.
             </video>
@@ -48,8 +48,8 @@
             <!-- svelte-ignore a11y-media-has-caption -->
             <audio controls>
                     <source
-                            src="{pod.enclosureUrl.split('?', 1) + '#t='}{pod.startTime},{pod.startTime + pod.duration}"
-                            type="audio/mp3" />
+                            src="{mediaUrl(pod.enclosureUrl)}#t={pod.startTime},{pod.startTime + pod.duration}"
+                            type="audio/mpeg" />
                     Your browser does not support the audio element.
             </audio>
           {/if}
