@@ -6,6 +6,8 @@
         let modal;
 
         const mediaUrl = (url) => (url || "").split(/[?#]/, 1)[0];
+        const htmlToText = (html) =>
+                new DOMParser().parseFromString(html || "", "text/html").body.textContent;
         const isVideo = (url, type) =>
                 type ? type.startsWith("video/") : ["mp4", "m4v", "mov"].includes(mediaUrl(url).split(".").pop().toLowerCase());
 
@@ -92,7 +94,7 @@
                         {#each episodes as episode}
                                 <tr>   <td>    <span class="podtitle">{episode.title}</span>
                                 <span class="podtitle">Published Date: </span>{episode.datePublishedPretty}<br />
-                                {(episode.description || "").replace(/<[^>]*>?/g, "")}<br />
+                                {htmlToText(episode.description)}<br />
                                 </td>
                                 <!-- svelte-ignore a11y-media-has-caption -->
                                 <td>
